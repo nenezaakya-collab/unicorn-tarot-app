@@ -32,9 +32,9 @@ export default function UnicornChat({ message, size = "md" }: UnicornChatProps) 
           sizes={`${iconSize}px`}
         />
       </motion.div>
-      <div className="relative glass rounded-2xl rounded-tl-sm px-4 py-3 shadow-md">
+      <div className="relative bg-white/90 backdrop-blur-md border border-white/80 rounded-2xl rounded-tl-sm px-4 py-3 shadow-md">
         <p className="text-sm leading-relaxed text-purple-900 font-medium">{message}</p>
-        <div className="absolute -left-[7px] top-3 w-3 h-3 bg-white/55 border-l border-t border-white/60 rotate-[-45deg]" />
+        <div className="absolute -left-[7px] top-3 w-3 h-3 bg-white/90 border-l border-b border-white/80 rotate-[-45deg]" />
       </div>
     </motion.div>
   );
