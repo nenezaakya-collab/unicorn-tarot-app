@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import html2canvas from "html2canvas";
 import { type TarotCard, type Genre } from "@/data/cards";
 import { type FortuneResult } from "@/lib/fortune-prompt";
+import { useLocale } from "@/lib/i18n";
 
 interface ShareScreenProps {
   card: TarotCard;
@@ -14,9 +15,13 @@ interface ShareScreenProps {
 }
 
 export default function ShareScreen({ card, genre, result, onRetry }: ShareScreenProps) {
+  const { locale, t } = useLocale();
   const cardRef = useRef<HTMLDivElement>(null);
   const [shareImage, setShareImage] = useState<string | null>(null);
   const [generating, setGenerating] = useState(true);
+
+  const cardName = locale === "en" ? card.nameEn : card.name;
+  const genreName = locale === "en" ? genre.nameEn : genre.name;
 
   useEffect(() => {
     async function generateImage() {
@@ -39,7 +44,10 @@ export default function ShareScreen({ card, genre, result, onRetry }: ShareScree
     return () => clearTimeout(timer);
   }, []);
 
-  const shareText = `🦄 ユニコーンちゃんの占い結果！\n${genre.emoji} ${genre.name}で「${card.name}」のカードが出たよ！\n宇宙がそう言ってるから間違いない！知らんけど！\n\n#ユニコーン占い #都合のいい占い`;
+  const shareText = t("share.tweetTemplate")
+    .replace("{genre}", genre.emoji)
+    .replace("{genreName}", genreName)
+    .replace("{cardName}", cardName);
 
   const handleSaveImage = useCallback(() => {
     if (!shareImage) return;
@@ -66,18 +74,18 @@ export default function ShareScreen({ card, genre, result, onRetry }: ShareScree
         const blob = await (await fetch(shareImage)).blob();
         const file = new File([blob], "unicorn-tarot-result.png", { type: "image/png" });
         await navigator.share({
-          title: "ユニコーンちゃんの占い結果",
+          title: t("share.nativeTitle"),
           text: shareText,
           files: [file],
         });
       } else {
         await navigator.share({
-          title: "ユニコーンちゃんの占い結果",
+          title: t("share.nativeTitle"),
           text: shareText,
         });
       }
     } catch { /* cancelled */ }
-  }, [shareImage, shareText]);
+  }, [shareImage, shareText, t]);
 
   // Truncate long messages for the share card
   const truncatedMessage = result.message.length > 140
@@ -133,7 +141,7 @@ export default function ShareScreen({ card, genre, result, onRetry }: ShareScree
             lineHeight: 1.4,
           }}>
             <span style={{ fontSize: 16 }}>{genre.emoji}</span>
-            <span>{genre.name}</span>
+            <span>{genreName}</span>
           </div>
 
           {/* Tarot card image */}
@@ -152,10 +160,10 @@ export default function ShareScreen({ card, genre, result, onRetry }: ShareScree
 
           {/* Card name */}
           <p style={{ fontSize: 18, fontWeight: 700, color: "#581c87", margin: "0 0 2px" }}>
-            {card.number}. {card.name}
+            {card.number}. {cardName}
           </p>
           <p style={{ fontSize: 11, color: "#a78bfa", margin: "0 0 16px", fontWeight: 500 }}>
-            {card.nameEn}
+            {locale === "en" ? card.name : card.nameEn}
           </p>
 
           {/* Message */}
@@ -184,13 +192,13 @@ export default function ShareScreen({ card, genre, result, onRetry }: ShareScree
             marginBottom: 16,
           }}>
             <div style={{ textAlign: "center" }}>
-              <p style={{ fontSize: 10, color: "#a78bfa", margin: "0 0 2px", fontWeight: 500 }}>ラッキーアイテム</p>
+              <p style={{ fontSize: 10, color: "#a78bfa", margin: "0 0 2px", fontWeight: 500 }}>{t("result.luckyItem")}</p>
               <p style={{ fontSize: 14, fontWeight: 700, color: "#581c87", margin: 0 }}>
                 {result.luckyItem}
               </p>
             </div>
             <div style={{ textAlign: "center" }}>
-              <p style={{ fontSize: 10, color: "#a78bfa", margin: "0 0 2px", fontWeight: 500 }}>ラッキー度</p>
+              <p style={{ fontSize: 10, color: "#a78bfa", margin: "0 0 2px", fontWeight: 500 }}>{t("result.luckyScore")}</p>
               <p style={{ fontSize: 16, fontWeight: 700, color: "#eab308", margin: 0, letterSpacing: 2 }}>
                 {"★".repeat(result.luckyScore)}
                 <span style={{ color: "#d8b4fe" }}>{"★".repeat(5 - result.luckyScore)}</span>
@@ -201,10 +209,10 @@ export default function ShareScreen({ card, genre, result, onRetry }: ShareScree
           {/* Footer branding */}
           <div style={{ marginTop: "auto", textAlign: "center" }}>
             <p style={{ fontSize: 12, color: "#7c3aed", fontWeight: 700, margin: "0 0 4px" }}>
-              ユニコーンちゃんの無責任ポジティブ占い
+              {t("share.cardTitle")}
             </p>
             <p style={{ fontSize: 9, color: "#a78bfa", margin: 0 }}>
-              宇宙がそう言ってるから間違いない！知らんけど！
+              {t("share.cardFooter")}
             </p>
           </div>
         </div>
@@ -218,10 +226,10 @@ export default function ShareScreen({ card, genre, result, onRetry }: ShareScree
       >
         <div className="relative w-11 h-11 rounded-full overflow-hidden border-2 border-purple-200/80 shadow-md">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/images/unicorn-chan.webp" alt="ユニコーンちゃん" className="w-full h-full object-cover" />
+          <img src="/images/unicorn-chan.webp" alt={t("top.unicornAlt")} className="w-full h-full object-cover" />
         </div>
         <p className="text-base font-bold text-purple-800">
-          みんなにも教えてあげなよ！
+          {t("share.message")}
         </p>
       </motion.div>
 
@@ -248,10 +256,10 @@ export default function ShareScreen({ card, genre, result, onRetry }: ShareScree
           </div>
         ) : shareImage ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={shareImage} alt="シェア画像" className="w-full h-full object-contain" />
+          <img src={shareImage} alt={t("share.saveImage")} className="w-full h-full object-contain" />
         ) : (
           <div className="flex items-center justify-center w-full h-full glass">
-            <p className="text-purple-400 text-sm">画像生成に失敗しました</p>
+            <p className="text-purple-400 text-sm">{t("share.failed")}</p>
           </div>
         )}
       </motion.div>
@@ -268,7 +276,7 @@ export default function ShareScreen({ card, genre, result, onRetry }: ShareScree
             className="flex items-center justify-center gap-2.5 px-6 py-3.5 glass-strong text-purple-700 font-bold rounded-full shadow-md border border-purple-200/60 active:scale-95 transition-all cursor-pointer"
             onClick={handleSaveImage}
           >
-            画像を保存
+            {t("share.saveImage")}
           </button>
         )}
 
@@ -279,7 +287,7 @@ export default function ShareScreen({ card, genre, result, onRetry }: ShareScree
           <svg className="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
             <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
           </svg>
-          Xでシェア
+          {t("share.shareX")}
         </button>
 
         <button
@@ -289,7 +297,7 @@ export default function ShareScreen({ card, genre, result, onRetry }: ShareScree
           <svg className="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
             <path d="M19.365 9.863c.349 0 .63.285.63.631 0 .345-.281.63-.63.63H17.61v1.125h1.755c.349 0 .63.283.63.63 0 .344-.281.629-.63.629h-2.386c-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.63-.63h2.386c.346 0 .627.285.627.63 0 .349-.281.63-.63.63H17.61v1.125h1.755zm-3.855 3.016c0 .27-.174.51-.432.596-.064.021-.133.031-.199.031-.211 0-.391-.09-.51-.25l-2.443-3.317v2.94c0 .344-.279.629-.631.629-.346 0-.626-.285-.626-.629V8.108c0-.27.173-.51.43-.595.06-.023.136-.033.194-.033.195 0 .375.104.495.254l2.462 3.33V8.108c0-.345.282-.63.63-.63.345 0 .63.285.63.63v4.771zm-5.741 0c0 .344-.282.629-.631.629-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.63-.63.346 0 .628.285.628.63v4.771zm-2.466.629H4.917c-.345 0-.63-.285-.63-.629V8.108c0-.345.285-.63.63-.63.348 0 .63.285.63.63v4.141h1.756c.348 0 .629.283.629.63 0 .344-.282.629-.629.629M24 10.314C24 4.943 18.615.572 12 .572S0 4.943 0 10.314c0 4.811 4.27 8.842 10.035 9.608.391.082.923.258 1.058.59.12.301.079.766.038 1.08l-.164 1.02c-.045.301-.24 1.186 1.049.645 1.291-.539 6.916-4.078 9.436-6.975C23.176 14.393 24 12.458 24 10.314" />
           </svg>
-          LINEでシェア
+          {t("share.shareLINE")}
         </button>
 
         {typeof navigator !== "undefined" && "share" in navigator && (
@@ -297,7 +305,7 @@ export default function ShareScreen({ card, genre, result, onRetry }: ShareScree
             className="flex items-center justify-center gap-2.5 px-6 py-3 glass text-purple-700 font-bold rounded-full shadow-md border border-purple-200/40 active:scale-95 transition-all cursor-pointer"
             onClick={handleNativeShare}
           >
-            その他でシェア
+            {t("share.shareOther")}
           </button>
         )}
       </motion.div>
@@ -311,7 +319,7 @@ export default function ShareScreen({ card, genre, result, onRetry }: ShareScree
         transition={{ delay: 0.6 }}
         onClick={onRetry}
       >
-        もう一度占う！
+        {t("share.retry")}
       </motion.button>
     </motion.div>
   );

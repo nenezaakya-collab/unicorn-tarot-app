@@ -11,6 +11,7 @@ import CardShuffle from "@/components/CardShuffle";
 import CardReveal from "@/components/CardReveal";
 import ResultScreen from "@/components/ResultScreen";
 import ShareScreen from "@/components/ShareScreen";
+import LanguageToggle from "@/components/LanguageToggle";
 
 type Step = "top" | "genre" | "shuffle" | "reveal" | "result" | "share";
 
@@ -48,6 +49,7 @@ export default function Home() {
 
   return (
     <main className="bg-fantasy relative min-h-[100dvh] overflow-hidden">
+      <LanguageToggle />
       <ParticleEffect />
       <div className="relative z-10">
         <AnimatePresence mode="wait">

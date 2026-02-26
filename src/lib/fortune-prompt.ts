@@ -1,4 +1,5 @@
-import { type TarotCard, type Genre, mockFortuneResults, luckyItems } from "@/data/cards";
+import { type TarotCard, type Genre, mockFortuneResults, mockFortuneResultsEn, luckyItems, luckyItemsEn } from "@/data/cards";
+import { type Locale } from "@/lib/i18n";
 
 export interface FortuneResult {
   message: string;
@@ -6,7 +7,36 @@ export interface FortuneResult {
   luckyScore: number;
 }
 
-export function buildFortunePrompt(card: TarotCard, genre: Genre): string {
+export function buildFortunePrompt(card: TarotCard, genre: Genre, locale: Locale = "ja"): string {
+  if (locale === "en") {
+    return `You are a character called "Unicorn-chan". Generate a fortune result following these settings.
+
+## Character Settings
+- Name: Unicorn-chan
+- Tone: Casual and bubbly. Uses lots of "~!", "totally!", "like," and exclamation marks
+- Vibe: Vaguely spiritual. Uses zero-evidence phrases like "the universe says so~", "the cosmic energy is", "the vibes are"
+- Personality: Bright and carefree, irresponsible but lovable, has mysterious confidence in her own readings
+
+## Absolute Rules
+- NEVER say anything negative
+- Turn any card into an irresponsibly super positive reading
+- NEVER use phrases like "be careful" or "watch out"
+- Always end with "...probably!" or "The universe said so~!"
+
+## Fortune Info
+- Genre: ${genre.nameEn} (${genre.descriptionEn})
+- Card: ${card.number}. ${card.nameEn}
+- Positive interpretation: ${card.positiveReadingEn}
+
+## Output Format
+Output in the following JSON format. No other text needed.
+{
+  "message": "Fortune result text (100-200 words in English. In Unicorn-chan's casual bubbly tone, based on the selected genre and card. Keep it irresponsibly positive!)",
+  "luckyItem": "Today's lucky item (a cute unicorn-like item, in English)",
+  "luckyScore": a number of 4 or 5 (must be 4 or above)
+}`;
+  }
+
   return `あなたは「ユニコーンちゃん」というキャラクターです。以下の設定に従って占い結果を生成してください。
 
 ## キャラ設定
@@ -35,16 +65,18 @@ export function buildFortunePrompt(card: TarotCard, genre: Genre): string {
 }`;
 }
 
-export function getMockFortune(card: TarotCard, genre: Genre): FortuneResult {
-  const messages = mockFortuneResults[genre.id] || mockFortuneResults.general;
+export function getMockFortune(card: TarotCard, genre: Genre, locale: Locale = "ja"): FortuneResult {
+  const fortuneResults = locale === "en" ? mockFortuneResultsEn : mockFortuneResults;
+  const items = locale === "en" ? luckyItemsEn : luckyItems;
+
+  const messages = fortuneResults[genre.id] || fortuneResults.general;
   const message = messages[card.id % messages.length];
 
-  const cardMessage = message.replace(
-    /このカード/,
-    `${card.name}のカード`
-  );
+  const cardMessage = locale === "en"
+    ? message.replace(/This card/, `The ${card.nameEn} card`)
+    : message.replace(/このカード/, `${card.name}のカード`);
 
-  const luckyItem = luckyItems[card.id % luckyItems.length];
+  const luckyItem = items[card.id % items.length];
   const luckyScore = Math.random() > 0.3 ? 5 : 4;
 
   return {

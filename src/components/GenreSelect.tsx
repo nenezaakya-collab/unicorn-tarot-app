@@ -3,6 +3,7 @@
 import { motion } from "framer-motion";
 import { type Genre, genres } from "@/data/cards";
 import UnicornChat from "./UnicornChat";
+import { useLocale } from "@/lib/i18n";
 
 interface GenreSelectProps {
   onSelect: (genre: Genre) => void;
@@ -16,6 +17,8 @@ const genreGradients = [
 ];
 
 export default function GenreSelect({ onSelect }: GenreSelectProps) {
+  const { locale, t } = useLocale();
+
   return (
     <motion.div
       className="flex flex-col items-center justify-center min-h-[100dvh] gap-8 px-6 py-10"
@@ -25,7 +28,7 @@ export default function GenreSelect({ onSelect }: GenreSelectProps) {
       transition={{ duration: 0.35 }}
     >
       <UnicornChat
-        message="どれが気になる〜？ピピッと来たやつ選びなよ！"
+        message={t("genre.chat")}
         size="md"
       />
 
@@ -50,8 +53,12 @@ export default function GenreSelect({ onSelect }: GenreSelectProps) {
             onClick={() => onSelect(genre)}
           >
             <span className="text-3xl drop-shadow-sm">{genre.emoji}</span>
-            <span className="font-bold text-purple-800 text-[0.95rem]">{genre.name}</span>
-            <span className="text-xs text-purple-500/80 font-medium">{genre.description}</span>
+            <span className="font-bold text-purple-800 text-[0.95rem]">
+              {locale === "en" ? genre.nameEn : genre.name}
+            </span>
+            <span className="text-xs text-purple-500/80 font-medium">
+              {locale === "en" ? genre.descriptionEn : genre.description}
+            </span>
           </motion.button>
         ))}
       </div>

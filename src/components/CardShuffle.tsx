@@ -5,6 +5,7 @@ import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import { type TarotCard, tarotCards } from "@/data/cards";
 import UnicornChat from "./UnicornChat";
+import { useLocale } from "@/lib/i18n";
 
 interface CardShuffleProps {
   onSelect: (card: TarotCard) => void;
@@ -20,6 +21,7 @@ function shuffleArray<T>(array: T[]): T[] {
 }
 
 export default function CardShuffle({ onSelect }: CardShuffleProps) {
+  const { t } = useLocale();
   const [isShuffling, setIsShuffling] = useState(false);
   const [shuffleCount, setShuffleCount] = useState(0);
   const [displayCards, setDisplayCards] = useState<TarotCard[]>(() => {
@@ -38,10 +40,10 @@ export default function CardShuffle({ onSelect }: CardShuffleProps) {
   };
 
   const unicornMessage = useMemo(() => {
-    if (shuffleCount === 0) return "カードを選んでね〜！シャッフルしてもいいよ！";
-    if (shuffleCount === 1) return "おお〜いい感じにシャッフルしたね！";
-    return "何回シャッフルしても大丈夫だよ〜！直感で選んでね！";
-  }, [shuffleCount]);
+    if (shuffleCount === 0) return t("shuffle.initial");
+    if (shuffleCount === 1) return t("shuffle.once");
+    return t("shuffle.multiple");
+  }, [shuffleCount, t]);
 
   return (
     <motion.div
@@ -54,7 +56,7 @@ export default function CardShuffle({ onSelect }: CardShuffleProps) {
       <UnicornChat message={unicornMessage} size="sm" />
 
       <p className="text-xs text-purple-400 font-medium -mt-2">
-        1枚選んでタップしてね
+        {t("shuffle.instruction")}
       </p>
 
       <div className="flex gap-3 justify-center flex-wrap max-w-md px-2">
@@ -88,7 +90,7 @@ export default function CardShuffle({ onSelect }: CardShuffleProps) {
             >
               <Image
                 src="/images/card-back.webp"
-                alt="タロットカード"
+                alt={t("shuffle.cardAlt")}
                 fill
                 className="object-cover"
                 sizes="96px"
@@ -105,7 +107,7 @@ export default function CardShuffle({ onSelect }: CardShuffleProps) {
         onClick={handleShuffle}
         disabled={isShuffling}
       >
-        {isShuffling ? "シャッフル中..." : "シャッフルする"}
+        {isShuffling ? t("shuffle.shuffling") : t("shuffle.button")}
       </motion.button>
     </motion.div>
   );

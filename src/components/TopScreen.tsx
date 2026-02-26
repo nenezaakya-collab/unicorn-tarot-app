@@ -3,12 +3,15 @@
 import Image from "next/image";
 import { motion } from "framer-motion";
 import UnicornChat from "./UnicornChat";
+import { useLocale } from "@/lib/i18n";
 
 interface TopScreenProps {
   onStart: () => void;
 }
 
 export default function TopScreen({ onStart }: TopScreenProps) {
+  const { t } = useLocale();
+
   return (
     <motion.div
       className="flex flex-col items-center justify-center min-h-[100dvh] gap-8 px-6 py-10"
@@ -34,7 +37,7 @@ export default function TopScreen({ onStart }: TopScreenProps) {
       >
         <Image
           src="/images/title.webp"
-          alt="ユニコーンちゃんの無責任ポジティブ占い"
+          alt={t("top.titleAlt")}
           width={640}
           height={320}
           className="w-full h-auto"
@@ -52,7 +55,7 @@ export default function TopScreen({ onStart }: TopScreenProps) {
           <div className="relative w-28 h-28 rounded-full overflow-hidden border-[3px] border-white/70 shadow-xl glow-rainbow">
             <Image
               src="/images/unicorn-chan.webp"
-              alt="ユニコーンちゃん"
+              alt={t("top.unicornAlt")}
               fill
               className="object-cover"
             />
@@ -73,7 +76,7 @@ export default function TopScreen({ onStart }: TopScreenProps) {
         transition={{ delay: 0.8, duration: 0.5 }}
       >
         <UnicornChat
-          message="やっほ〜！ユニコーンちゃんがきみの運勢、宇宙に聞いてきてあげるよ〜！"
+          message={t("top.chat")}
           size="md"
         />
       </motion.div>
@@ -88,7 +91,7 @@ export default function TopScreen({ onStart }: TopScreenProps) {
         transition={{ delay: 1.1, duration: 0.5 }}
         onClick={onStart}
       >
-        運命を見る！
+        {t("top.cta")}
       </motion.button>
 
       {/* Disclaimer */}
@@ -98,8 +101,8 @@ export default function TopScreen({ onStart }: TopScreenProps) {
         animate={{ opacity: 1 }}
         transition={{ delay: 1.5, duration: 0.8 }}
       >
-        ※宇宙のお告げに従った無責任な占いです<br />
-        信じるものは救われる！知らんけど！
+        {t("top.disclaimer1")}<br />
+        {t("top.disclaimer2")}
       </motion.p>
     </motion.div>
   );

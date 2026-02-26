@@ -4,6 +4,7 @@ import { useState, useEffect, useMemo } from "react";
 import Image from "next/image";
 import { motion } from "framer-motion";
 import { type TarotCard } from "@/data/cards";
+import { useLocale } from "@/lib/i18n";
 
 interface CardRevealProps {
   card: TarotCard;
@@ -11,6 +12,7 @@ interface CardRevealProps {
 }
 
 export default function CardReveal({ card, onComplete }: CardRevealProps) {
+  const { locale, t } = useLocale();
   const [flipped, setFlipped] = useState(false);
 
   useEffect(() => {
@@ -50,7 +52,7 @@ export default function CardReveal({ card, onComplete }: CardRevealProps) {
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.2, duration: 0.4 }}
       >
-        じゃじゃ〜ん！見ていこう〜！
+        {t("reveal.title")}
       </motion.p>
 
       {/* Card Container */}
@@ -71,7 +73,7 @@ export default function CardReveal({ card, onComplete }: CardRevealProps) {
           >
             <Image
               src="/images/card-back.webp"
-              alt="カード裏面"
+              alt={t("reveal.backAlt")}
               fill
               className="object-cover"
               sizes="260px"
@@ -85,7 +87,7 @@ export default function CardReveal({ card, onComplete }: CardRevealProps) {
           >
             <Image
               src={card.image}
-              alt={card.name}
+              alt={locale === "en" ? card.nameEn : card.name}
               fill
               className="object-cover"
               sizes="260px"
@@ -103,9 +105,11 @@ export default function CardReveal({ card, onComplete }: CardRevealProps) {
           transition={{ delay: 0.4, duration: 0.5 }}
         >
           <p className="text-xl font-bold text-purple-800">
-            {card.number}. {card.name}
+            {card.number}. {locale === "en" ? card.nameEn : card.name}
           </p>
-          <p className="text-sm text-purple-400 font-medium">{card.nameEn}</p>
+          <p className="text-sm text-purple-400 font-medium">
+            {locale === "en" ? card.name : card.nameEn}
+          </p>
         </motion.div>
       )}
 

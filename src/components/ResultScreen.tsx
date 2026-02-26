@@ -5,6 +5,7 @@ import Image from "next/image";
 import { motion } from "framer-motion";
 import { type TarotCard, type Genre } from "@/data/cards";
 import { type FortuneResult, getMockFortune } from "@/lib/fortune-prompt";
+import { useLocale } from "@/lib/i18n";
 
 interface ResultScreenProps {
   card: TarotCard;
@@ -13,6 +14,7 @@ interface ResultScreenProps {
 }
 
 export default function ResultScreen({ card, genre, onShare }: ResultScreenProps) {
+  const { locale, t } = useLocale();
   const [result, setResult] = useState<FortuneResult | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -24,19 +26,24 @@ export default function ResultScreen({ card, genre, onShare }: ResultScreenProps
         const res = await fetch("/api/fortune", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ cardId: card.id, genreId: genre.id }),
+          body: JSON.stringify({ cardId: card.id, genreId: genre.id, locale }),
         });
         if (!res.ok) throw new Error("API error");
         const data: FortuneResult = await res.json();
         if (!cancelled) { setResult(data); setLoading(false); }
       } catch {
-        if (!cancelled) { setResult(getMockFortune(card, genre)); setLoading(false); }
+        if (!cancelled) { setResult(getMockFortune(card, genre, locale)); setLoading(false); }
       }
     }
 
     fetchFortune();
     return () => { cancelled = true; };
-  }, [card, genre]);
+  }, [card, genre, locale]);
+
+  const cardName = locale === "en" ? card.nameEn : card.name;
+  const cardSub = locale === "en" ? card.name : card.nameEn;
+  const genreName = locale === "en" ? genre.nameEn : genre.name;
+  const genreDesc = locale === "en" ? genre.descriptionEn : genre.description;
 
   return (
     <motion.div
@@ -55,7 +62,7 @@ export default function ResultScreen({ card, genre, onShare }: ResultScreenProps
       >
         <Image
           src={card.image}
-          alt={card.name}
+          alt={cardName}
           fill
           className="object-cover"
           sizes="150px"
@@ -69,11 +76,11 @@ export default function ResultScreen({ card, genre, onShare }: ResultScreenProps
         transition={{ delay: 0.4 }}
       >
         <p className="text-lg font-bold text-purple-800">
-          {card.number}. {card.name}
+          {card.number}. {cardName}
         </p>
-        <p className="text-xs text-purple-400 font-medium">{card.nameEn}</p>
+        <p className="text-xs text-purple-400 font-medium">{cardSub}</p>
         <p className="text-xs text-purple-400/70">
-          {genre.emoji} {genre.name}（{genre.description}）
+          {genre.emoji} {genreName}({genreDesc})
         </p>
       </motion.div>
 
@@ -91,7 +98,7 @@ export default function ResultScreen({ card, genre, onShare }: ResultScreenProps
           >
             🦄
           </motion.div>
-          <p className="text-purple-500 font-medium text-sm">宇宙に聞いてるよ〜...</p>
+          <p className="text-purple-500 font-medium text-sm">{t("result.loading")}</p>
         </motion.div>
       ) : result ? (
         <motion.div
@@ -109,7 +116,7 @@ export default function ResultScreen({ card, genre, onShare }: ResultScreenProps
             >
               <Image
                 src="/images/unicorn-chan.webp"
-                alt="ユニコーンちゃん"
+                alt={t("top.unicornAlt")}
                 fill
                 className="object-cover"
                 sizes="44px"
@@ -133,7 +140,7 @@ export default function ResultScreen({ card, genre, onShare }: ResultScreenProps
             <div className="flex items-center gap-3">
               <span className="text-xl">🎁</span>
               <div>
-                <p className="text-[11px] text-purple-400 font-medium">ラッキーアイテム</p>
+                <p className="text-[11px] text-purple-400 font-medium">{t("result.luckyItem")}</p>
                 <p className="font-bold text-purple-800 text-sm">{result.luckyItem}</p>
               </div>
             </div>
@@ -141,7 +148,7 @@ export default function ResultScreen({ card, genre, onShare }: ResultScreenProps
             <div className="flex items-center gap-3">
               <span className="text-xl">⭐</span>
               <div>
-                <p className="text-[11px] text-purple-400 font-medium">ラッキー度</p>
+                <p className="text-[11px] text-purple-400 font-medium">{t("result.luckyScore")}</p>
                 <p className="font-bold text-yellow-400 text-lg tracking-widest drop-shadow-sm">
                   {"★".repeat(result.luckyScore)}
                   <span className="text-purple-200">{"★".repeat(5 - result.luckyScore)}</span>
@@ -157,7 +164,7 @@ export default function ResultScreen({ card, genre, onShare }: ResultScreenProps
             animate={{ opacity: 1 }}
             transition={{ delay: 0.8 }}
           >
-            まぁ宇宙がそう言ってるから間違いないっしょ！<br />知らんけど！
+            {t("result.closing1")}<br />{t("result.closing2")}
           </motion.p>
         </motion.div>
       ) : null}
@@ -172,7 +179,7 @@ export default function ResultScreen({ card, genre, onShare }: ResultScreenProps
           transition={{ delay: 1 }}
           onClick={() => result && onShare(result)}
         >
-          結果をシェアする
+          {t("result.shareButton")}
         </motion.button>
       )}
     </motion.div>

@@ -3,7 +3,7 @@ import { tarotCards, genres } from "@/data/cards";
 import { buildFortunePrompt, getMockFortune, type FortuneResult } from "@/lib/fortune-prompt";
 
 export async function POST(request: Request) {
-  const { cardId, genreId } = await request.json();
+  const { cardId, genreId, locale = "ja" } = await request.json();
 
   const card = tarotCards.find((c) => c.id === cardId);
   const genre = genres.find((g) => g.id === genreId);
@@ -16,12 +16,12 @@ export async function POST(request: Request) {
 
   // If no API key, return mock result
   if (!apiKey) {
-    const mock = getMockFortune(card, genre);
+    const mock = getMockFortune(card, genre, locale);
     return NextResponse.json(mock);
   }
 
   try {
-    const prompt = buildFortunePrompt(card, genre);
+    const prompt = buildFortunePrompt(card, genre, locale);
 
     const response = await fetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
@@ -64,7 +64,7 @@ export async function POST(request: Request) {
     return NextResponse.json(result);
   } catch {
     // Fallback to mock on any error
-    const mock = getMockFortune(card, genre);
+    const mock = getMockFortune(card, genre, locale);
     return NextResponse.json(mock);
   }
 }

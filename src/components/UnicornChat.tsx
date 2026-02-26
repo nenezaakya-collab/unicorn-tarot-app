@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { motion } from "framer-motion";
+import { useLocale } from "@/lib/i18n";
 
 interface UnicornChatProps {
   message: string;
@@ -9,6 +10,7 @@ interface UnicornChatProps {
 }
 
 export default function UnicornChat({ message, size = "md" }: UnicornChatProps) {
+  const { t } = useLocale();
   const iconSize = size === "sm" ? 44 : size === "md" ? 56 : 72;
 
   return (
@@ -26,7 +28,7 @@ export default function UnicornChat({ message, size = "md" }: UnicornChatProps) 
       >
         <Image
           src="/images/unicorn-chan.webp"
-          alt="ユニコーンちゃん"
+          alt={t("top.unicornAlt")}
           fill
           className="object-cover"
           sizes={`${iconSize}px`}
