@@ -67,8 +67,10 @@ export default function Home() {
           )}
         </AnimatePresence>
       </div>
-      <footer className="absolute bottom-0 inset-x-0 z-10 py-3 text-center text-[10px] text-purple-400/60">
-        &copy; 2026 kumakana
+      <footer className="absolute bottom-0 inset-x-0 z-10 py-3 text-center text-[10px] text-purple-400/60 flex items-center justify-center gap-3">
+        <span>&copy; 2026</span>
+        <span>·</span>
+        <a href="https://kanacle.com" target="_blank" rel="noopener noreferrer" className="hover:text-purple-300 transition-colors">kanacle.com</a>
       </footer>
     </main>
   );
